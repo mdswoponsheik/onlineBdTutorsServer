@@ -1,0 +1,80 @@
+const express = require('express');
+const app = express();
+// const cors = require('cors');
+// app.use(cors());
+app.use(express.json());
+const dotenv =require('dotenv');
+dotenv.config();
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
+const PORT = process.env.PORT || 5000;;
+
+const uri = process.env.MONGO_DB_URL;
+
+
+const client = new MongoClient(uri, {
+  serverApi: {
+    version: ServerApiVersion.v1,
+    strict: true,
+    deprecationErrors: true,
+  }
+});
+async function run() {
+  try {
+    // Connect the client to the server	(optional starting in v4.7)
+    await client.connect();
+
+    const database = client.db("onlineBdTutors");
+    const collection = database.collection("tutors");
+
+    app.get('/tutors', async (req, res) => {
+      const cursor = await collection.find({}).toArray();
+      res.json(cursor);
+    })
+
+
+  app.get('/tutors/:id', async (req, res ) => {
+
+    try{
+
+      const id = req.params.id;
+
+      const query = { _id: new ObjectId(id) };
+
+      const result = await collection.findOne(query);
+
+      res.json(result);
+
+    }
+    catch(error){
+      console.log(error);
+      res.status(500).send({error: "Invalid ID"});
+    }
+
+})
+ 
+
+
+
+
+
+    // Send a ping to confirm a successful connection
+    await client.db("admin").command({ ping: 1 });
+    console.log("Pinged your deployment. You successfully connected to MongoDB!");
+
+
+  } finally {
+    // Ensures that the client will close when you finish/error
+    // await client.close();
+  }
+}
+run().catch(console.dir);
+
+
+app.get('/', (req, res) => {
+    res.send("hello world")
+})
+
+
+app.listen(PORT, (req, res) => {
+    console.log(`server is running on port ${PORT}`)
+})
