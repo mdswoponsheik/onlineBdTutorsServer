@@ -1,9 +1,9 @@
 const express = require('express');
 const app = express();
-// const cors = require('cors');
-// app.use(cors());
+const cors = require('cors');
+app.use(cors());
 app.use(express.json());
-const dotenv =require('dotenv');
+const dotenv = require('dotenv');
 dotenv.config();
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const PORT = process.env.PORT || 5000;;
@@ -32,26 +32,42 @@ async function run() {
     })
 
 
-  app.get('/tutors/:id', async (req, res ) => {
+    app.get('/tutors/:id', async (req, res) => {
 
-    try{
+      try {
 
-      const id = req.params.id;
+        const id = req.params.id;
 
-      const query = { _id: new ObjectId(id) };
+        const query = { _id: new ObjectId(id) };
 
-      const result = await collection.findOne(query);
+        const result = await collection.findOne(query);
 
-      res.json(result);
+        res.json(result);
 
-    }
-    catch(error){
-      console.log(error);
-      res.status(500).send({error: "Invalid ID"});
-    }
+      }
+      catch (error) {
+        console.log(error);
+        res.status(500).send({ error: "Invalid ID" });
+      }
 
-})
- 
+    })
+
+
+
+    app.post('/tutors', async (req, res) => {
+      try {
+        const tutorsData = req.body;
+        console.log(" tutorsdata", tutorsData)
+        const result = await collection.insertOne(tutorsData);
+        res.json(result);
+      }
+      catch (error) {
+        console.log(error);
+        res.status(500).send({ error: "Invalid " });
+      }
+
+    })
+
 
 
 
@@ -71,10 +87,10 @@ run().catch(console.dir);
 
 
 app.get('/', (req, res) => {
-    res.send("hello world")
+  res.send("hello world")
 })
 
 
 app.listen(PORT, (req, res) => {
-    console.log(`server is running on port ${PORT}`)
+  console.log(`server is running on port ${PORT}`)
 })
