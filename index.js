@@ -25,6 +25,7 @@ async function run() {
 
     const database = client.db("onlineBdTutors");
     const collection = database.collection("tutors");
+    const collectionStudent = database.collection("student");
 
     app.get('/tutors', async (req, res) => {
       const cursor = await collection.find({}).toArray();
@@ -66,6 +67,28 @@ async function run() {
         res.status(500).send({ error: "Invalid " });
       }
 
+    })
+
+
+
+    app.post('/booking', async (req, res) => {
+      try {
+        const studentData = req.body;
+        console.log("data", studentData)
+        const result = await collectionStudent.insertOne(studentData);
+        console.log(result)
+        res.json(result);
+      }
+      catch (error) {
+        console.log(error);
+        res.status(500).send({ error: "Invalid " });
+      }
+
+    })
+
+    app.get('/booking', async (req, res) => {
+      const cursor = await collectionStudent.find({}).toArray();
+      res.json(cursor);
     })
 
 
