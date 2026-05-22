@@ -91,6 +91,13 @@ async function run() {
       res.json(cursor);
     })
 
+    app.patch("/booking", async (req, res) => {
+      const bookingData = req.body;
+      const cursor = await collectionStudent.updateOne(bookingData);
+      res.json(cursor);
+
+    })
+
 
 
 
