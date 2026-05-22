@@ -20,20 +20,34 @@ const client = new MongoClient(uri, {
 });
 async function run() {
   try {
-    // Connect the client to the server	(optional starting in v4.7)
-    await client.connect();
+    
+    // await client.connect();
 
     const database = client.db("onlineBdTutors");
     const collection = database.collection("tutors");
     const collectionStudent = database.collection("student");
 
+    // middleware 
     app.get('/tutors', async (req, res) => {
       const cursor = await collection.find({}).toArray();
       res.json(cursor);
     })
 
 
-    app.get('/tutors/:id', async (req, res) => {
+
+
+    app.get('/tutors/:id',
+      
+      (req, res, next) => {
+      const header = req.headers.authorization
+      if(header === "logged in"){
+        next()
+      } else {
+        res.status(401).json({message: "Unauthorized"})
+      }
+    },
+    
+    async (req, res) => {
 
       try {
 
@@ -104,7 +118,7 @@ async function run() {
 
 
     // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
+    // await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
 
 
